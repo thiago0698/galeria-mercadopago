@@ -13,41 +13,42 @@ const client = new MercadoPagoConfig({
 });
 const paymentClient = new Payment(client);
 
+
 const CATALOGO = {
     1: {
         id: 1,
-        titulo: "Ensaio Luz Dourada",
-        preco: 11.50,
-        previa: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=40",
-        original: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=95"
+        titulo: "Foto 01",
+        preco: 8.60,
+        previa: "/fotos/foto1.jpg",
+        original: "/fotos/foto1.jpg"
     },
     2: {
         id: 2,
-        titulo: "Noite Urbana",
-        preco: 11.50,
-        previa: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=400&q=40",
-        original: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1600&q=95"
+        titulo: "Foto 02",
+        preco: 8.60,
+        previa: "/fotos/foto2.jpg",
+        original: "/fotos/foto2.jpg"
     },
     3: {
         id: 3,
-        titulo: "Retrato Exclusivo #01",
-        preco: 21.90,
-        previa: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=40",
-        original: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1600&q=95"
+        titulo: "Foto 03",
+        preco: 8.60,
+        previa: "/fotos/foto3.jpg",
+        original: "/fotos/foto3.jpg"
     },
     4: {
         id: 4,
-        titulo: "Aurora Polar",
-        preco: 11.50,
-        previa: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=400&q=40",
-        original: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1600&q=95"
+        titulo: "Foto 04",
+        preco: 8.60,
+        previa: "/fotos/foto4.jpg",
+        original: "/fotos/foto4.jpg"
     },
     5: {
         id: 5,
-        titulo: "Floresta Mística",
-        preco: 11.50,
-        previa: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=400&q=40",
-        original: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1600&q=95"
+        titulo: "Foto 05",
+        preco: 15.00,
+        previa: "/fotos/foto5.jpg",
+        original: "/fotos/foto5.jpg"
     }
 };
 
