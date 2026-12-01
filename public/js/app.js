@@ -1,161 +1,201 @@
-let fotos = [];
-let fotoSelecionadaId = null;
+const galeriaEl = document.getElementById("galeria");
+const modalEl = document.getElementById("modal-pagamento");
+const fecharModalBtn = document.getElementById("fechar-modal");
+const modalTituloEl = document.getElementById("modal-titulo");
+const modalPrecoEl = document.getElementById("modal-preco");
+const emailInputEl = document.getElementById("email-comprador");
+const btnGerarPix = document.getElementById("btn-gerar-pix");
+
+const areaPixEl = document.getElementById("area-pix");
+const qrImagemEl = document.getElementById("qr-imagem");
+const codigoPixEl = document.getElementById("codigo-pix");
+const btnCopiarEl = document.getElementById("btn-copiar");
+const statusPagamentoEl = document.getElementById("status-pagamento");
+
+let fotoSelecionada = null;
 let intervaloVerificacao = null;
 
-const originaisLiberados = JSON.parse(localStorage.getItem("originais_liberados") || "{}");
-
 function formatarPreco(valor) {
-    return Number(valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
-
-async function carregarFotos() {
-    const resp = await fetch("/api/fotos");
-    fotos = await resp.json();
-    renderizarGaleria();
-}
-
-function renderizarGaleria() {
-    const galeria = document.getElementById("galeria");
-    galeria.innerHTML = "";
-
-    fotos.forEach(foto => {
-        const urlOriginal = originaisLiberados[foto.id];
-        const liberada = Boolean(urlOriginal);
-
-        const card = document.createElement("div");
-        card.className = `card ${liberada ? "liberado" : "bloqueado"}`;
-
-        card.innerHTML = `
-            <div class="imagem-box">
-                <img src="${liberada ? urlOriginal : foto.previa}" alt="${foto.titulo}">
-                ${!liberada ? `
-                    <div class="aviso-bloqueio">
-                        <span class="cadeado">🔒</span>
-                        <span>Bloqueada</span>
-                    </div>
-                ` : `
-                    <span class="selo-liberado">✓ Liberada</span>
-                `}
-            </div>
-            <div class="card-info">
-                <div class="linha-titulo">
-                    <h3>${foto.titulo}</h3>
-                    <span class="preco">${liberada ? "Paga" : formatarPreco(foto.preco)}</span>
-                </div>
-                ${!liberada ? `
-                    <button class="btn-desbloquear" onclick="abrirPagamento(${foto.id})">
-                        Desbloquear Foto
-                    </button>
-                ` : `
-                    <a href="${urlOriginal}" target="_blank" download class="btn-baixar">
-                        Abrir / Baixar Foto Original
-                    </a>
-                `}
-            </div>
-        `;
-
-        galeria.appendChild(card);
+    return Number(valor).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
     });
 }
 
-function abrirPagamento(id) {
-    const foto = fotos.find(f => f.id === id);
-    if (!foto) return;
-
-    pararVerificacao();
-    fotoSelecionadaId = id;
-    document.getElementById("modal-titulo").textContent = foto.titulo;
-    document.getElementById("modal-preco").textContent = formatarPreco(foto.preco);
-    document.getElementById("area-pix").classList.add("hidden");
-    document.getElementById("status-pagamento").textContent = "Aguardando pagamento...";
-    document.getElementById("modal-pagamento").classList.remove("hidden");
-}
-
-function pararVerificacao() {
+function limparVerificacao() {
     if (intervaloVerificacao) {
         clearInterval(intervaloVerificacao);
         intervaloVerificacao = null;
     }
 }
 
-function fecharPagamento() {
-    pararVerificacao();
-    document.getElementById("modal-pagamento").classList.add("hidden");
-    fotoSelecionadaId = null;
+function abrirModal(foto) {
+    fotoSelecionada = foto;
+    limparVerificacao();
+
+    modalTituloEl.textContent = foto.titulo;
+    modalPrecoEl.textContent = formatarPreco(foto.preco);
+
+    areaPixEl.classList.add("hidden");
+    qrImagemEl.classList.add("hidden");
+    qrImagemEl.removeAttribute("src");
+    codigoPixEl.value = "";
+    statusPagamentoEl.textContent = "Aguardando pagamento...";
+    btnGerarPix.disabled = false;
+
+    modalEl.classList.remove("hidden");
 }
 
-document.getElementById("fechar-modal").addEventListener("click", fecharPagamento);
+function fecharModal() {
+    limparVerificacao();
+    modalEl.classList.add("hidden");
+    fotoSelecionada = null;
+}
 
-document.getElementById("btn-gerar-pix").addEventListener("click", async () => {
-    if (!fotoSelecionadaId) return;
+fecharModalBtn.addEventListener("click", fecharModal);
 
-    const btnGerar = document.getElementById("btn-gerar-pix");
-    const email = document.getElementById("email-comprador").value.trim();
-
-    btnGerar.disabled = true;
-    btnGerar.textContent = "Gerando PIX...";
-
-    try {
-        const resp = await fetch("/api/criar-pix", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ fotoId: fotoSelecionadaId, email })
-        });
-
-        const dados = await resp.json();
-        if (!resp.ok) {
-            alert(dados.erro || "Erro ao gerar PIX.");
-            return;
-        }
-
-        const qrImg = document.getElementById("qr-imagem");
-        if (dados.qrCodeBase64) {
-            qrImg.src = `data:image/png;base64,${dados.qrCodeBase64}`;
-            qrImg.classList.remove("hidden");
-        } else {
-            qrImg.classList.add("hidden");
-        }
-
-        document.getElementById("codigo-pix").value = dados.pixCopiaCola || "";
-        document.getElementById("area-pix").classList.remove("hidden");
-        document.getElementById("status-pagamento").textContent = "Aguardando confirmação do PIX...";
-
-        iniciarVerificacao(dados.paymentId);
-    } catch (e) {
-        alert("Falha de conexão com o servidor.");
-    } finally {
-        btnGerar.disabled = false;
-        btnGerar.textContent = "Gerar PIX";
+modalEl.addEventListener("click", (e) => {
+    if (e.target === modalEl) {
+        fecharModal();
     }
 });
 
-function iniciarVerificacao(paymentId) {
-    pararVerificacao();
+async function carregarGaleria() {
+    try {
+        const resposta = await fetch("/api/fotos");
+        const fotos = await resposta.json();
+
+        galeriaEl.innerHTML = "";
+
+        fotos.forEach((foto) => {
+            const card = document.createElement("div");
+            card.className = "card-foto";
+
+            const img = document.createElement("img");
+            img.src = foto.previa;
+            img.alt = foto.titulo;
+
+            const titulo = document.createElement("h3");
+            titulo.textContent = foto.titulo;
+
+            const preco = document.createElement("p");
+            preco.className = "preco";
+            preco.textContent = formatarPreco(foto.preco);
+
+            const botao = document.createElement("button");
+            botao.className = "btn-desbloquear";
+            botao.type = "button";
+            botao.textContent = "Desbloquear";
+            botao.addEventListener("click", () => abrirModal(foto));
+
+            card.append(img, titulo, preco, botao);
+            galeriaEl.appendChild(card);
+        });
+    } catch (erro) {
+        console.error("Erro ao carregar galeria:", erro);
+        galeriaEl.innerHTML = "<p>Não foi possível carregar as fotos.</p>";
+    }
+}
+
+btnGerarPix.addEventListener("click", async () => {
+    if (!fotoSelecionada) return;
+
+    const email = emailInputEl.value.trim() || "comprador@exemplo.com";
+    btnGerarPix.disabled = true;
+    statusPagamentoEl.textContent = "Gerando PIX...";
+
+    try {
+        const resposta = await fetch("/api/criar-pix", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                fotoId: fotoSelecionada.id,
+                email
+            })
+        });
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(dados.erro || "Erro ao gerar PIX.");
+        }
+
+        areaPixEl.classList.remove("hidden");
+
+        if (dados.qrCodeBase64) {
+            qrImagemEl.src = `data:image/png;base64,${dados.qrCodeBase64}`;
+            qrImagemEl.classList.remove("hidden");
+        }
+
+        codigoPixEl.value = dados.pixCopiaCola || "";
+        statusPagamentoEl.textContent = "Aguardando confirmação do pagamento...";
+
+        iniciarVerificacaoPagamento(dados.paymentId, fotoSelecionada.id);
+    } catch (erro) {
+        console.error("Erro ao criar PIX:", erro);
+        statusPagamentoEl.textContent = erro.message || "Falha ao gerar o PIX.";
+        btnGerarPix.disabled = false;
+    }
+});
+
+function iniciarVerificacaoPagamento(paymentId, fotoId) {
+    limparVerificacao();
 
     intervaloVerificacao = setInterval(async () => {
         try {
-            const resp = await fetch(`/api/verificar-pagamento/${paymentId}`);
-            const dados = await resp.json();
+            const resposta = await fetch(`/api/verificar-pagamento/${paymentId}`);
+            const dados = await resposta.json();
 
-            if (dados.aprovado && dados.original) {
-                pararVerificacao();
-                originaisLiberados[dados.fotoId] = dados.original;
-                localStorage.setItem("originais_liberados", JSON.stringify(originaisLiberados));
-                renderizarGaleria();
-                fecharPagamento();
-                alert("Pagamento aprovado! A foto foi liberada.");
+            if (resposta.ok && dados.aprovado && dados.original) {
+                limparVerificacao();
+                statusPagamentoEl.textContent = "Pagamento aprovado! Imagem liberada.";
+
+                const containerLiberado = document.createElement("div");
+                containerLiberado.className = "foto-liberada";
+
+                const imgOriginal = document.createElement("img");
+                imgOriginal.src = dados.original;
+                imgOriginal.alt = fotoSelecionada ? fotoSelecionada.titulo : "Foto liberada";
+                imgOriginal.style.maxWidth = "100%";
+                imgOriginal.style.marginTop = "12px";
+
+                const linkDownload = document.createElement("a");
+                linkDownload.href = dados.original;
+                linkDownload.target = "_blank";
+                linkDownload.rel = "noopener noreferrer";
+                linkDownload.textContent = "Abrir imagem em alta resolução";
+                linkDownload.style.display = "inline-block";
+                linkDownload.style.marginTop = "8px";
+
+                containerLiberado.append(imgOriginal, linkDownload);
+
+                const jaExiste = areaPixEl.querySelector(".foto-liberada");
+                if (jaExiste) jaExiste.remove();
+                areaPixEl.appendChild(containerLiberado);
             }
-        } catch (err) {
-            console.error("Erro na verificação:", err);
+        } catch (erro) {
+            console.error("Erro ao verificar pagamento:", erro);
         }
-    }, 3000);
+    }, 4000);
 }
 
-document.getElementById("btn-copiar").addEventListener("click", () => {
-    const input = document.getElementById("codigo-pix");
-    input.select();
-    navigator.clipboard.writeText(input.value);
-    alert("Código PIX copiado!");
+btnCopiarEl.addEventListener("click", async () => {
+    if (!codigoPixEl.value) return;
+
+    try {
+        await navigator.clipboard.writeText(codigoPixEl.value);
+        btnCopiarEl.textContent = "Copiado!";
+        setTimeout(() => {
+            btnCopiarEl.textContent = "Copiar";
+        }, 2000);
+    } catch {
+        codigoPixEl.select();
+        document.execCommand("copy");
+        btnCopiarEl.textContent = "Copiado!";
+        setTimeout(() => {
+            btnCopiarEl.textContent = "Copiar";
+        }, 2000);
+    }
 });
 
-carregarFotos();
+carregarGaleria();

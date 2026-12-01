@@ -40,37 +40,57 @@ body {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 24px;
+    align-items: start;
 }
 
-.card {
+.card,
+.card-foto {
     background-color: #18181f;
     border: 1px solid #27272a;
     border-radius: 12px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    padding: 14px;
+    gap: 12px;
 }
 
 .imagem-box {
     position: relative;
-    height: 320px;
+    width: 100%;
+    height: 260px;
     overflow: hidden;
+    border-radius: 8px;
     background: #09090b;
 }
 
-.imagem-box img {
+.imagem-box img,
+.grid-fotos img {
+    display: block;
     width: 100%;
-    height: 100%;
+    height: 260px;
     object-fit: cover;
-    transition: filter 0.5s ease, transform 0.5s ease;
+    border-radius: 8px;
+    transition: filter 0.4s ease, transform 0.4s ease;
 }
 
-.card.bloqueado .imagem-box img {
-    filter: blur(28px) brightness(0.75);
-    transform: scale(1.15);
+/* Borra quando o card tem a classe .bloqueado */
+.card.bloqueado .imagem-box img,
+.card.bloqueado img {
+    filter: blur(26px) brightness(0.75);
+    transform: scale(1.12);
 }
 
-.card.liberado .imagem-box img {
+/* Borra também se o card NÃO tiver .liberado (garantia extra para o layout atual) */
+.card:not(.liberado) .imagem-box img,
+.card-foto:not(.liberado) img {
+    filter: blur(26px) brightness(0.75);
+    transform: scale(1.12);
+}
+
+.card.liberado .imagem-box img,
+.card.liberado img,
+.card-foto.liberado img {
     filter: blur(0px) brightness(1);
     transform: scale(1);
 }
@@ -83,20 +103,20 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
     pointer-events: none;
 }
 
 .cadeado {
-    width: 64px;
-    height: 64px;
+    width: 58px;
+    height: 58px;
     border-radius: 50%;
     background: rgba(17, 17, 21, 0.9);
     border: 2px solid #facc15;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2rem;
+    font-size: 1.8rem;
 }
 
 .aviso-bloqueio span:last-child {
@@ -104,7 +124,7 @@ body {
     color: #ffffff;
     padding: 5px 12px;
     border-radius: 999px;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: bold;
     text-transform: uppercase;
 }
@@ -122,10 +142,9 @@ body {
 }
 
 .card-info {
-    padding: 18px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
 }
 
 .linha-titulo {
@@ -134,14 +153,15 @@ body {
     align-items: center;
 }
 
-.linha-titulo h3 {
+.linha-titulo h3,
+.grid-fotos h3 {
     font-size: 1.05rem;
 }
 
 .preco {
     color: #facc15;
     font-weight: bold;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
 }
 
 .btn-desbloquear,
