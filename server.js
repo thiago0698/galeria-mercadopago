@@ -19,36 +19,36 @@ const CATALOGO = {
         id: 1,
         titulo: "abra se tiver coragem",
         preco: 8.60,
-        previa: "/fotos/foto1.jpg",
-        original: "/fotos/foto1.jpg"
+        previa: "/foto1.jpg",
+        original: "/foto1.jpg"
     },
     2: {
         id: 2,
         titulo: "abra se tiver coragem",
         preco: 8.60,
-        previa: "/fotos/foto2.jpg",
-        original: "/fotos/foto2.jpg"
+        previa: "/foto2.jpg",
+        original: "/foto2.jpg"
     },
     3: {
         id: 3,
         titulo: "abra se tiver coragem",
         preco: 8.60,
-        previa: "/fotos/foto3.jpg",
-        original: "/fotos/foto3.jpg"
+        previa: "/foto3.jpg",
+        original: "/foto3.jpg"
     },
     4: {
         id: 4,
         titulo: "abra se tiver coragem",
         preco: 8.60,
-        previa: "/fotos/foto4.jpg",
-        original: "/fotos/foto4.jpg"
+        previa: "/foto4.jpg",
+        original: "/foto4.jpg"
     },
     5: {
         id: 5,
         titulo: "Abra se tiver coragem",
         preco: 15.00,
-        previa: "/fotos/foto5.jpg",
-        original: "/fotos/foto5.jpg"
+        previa: "/foto5.jpg",
+        original: "/foto5.jpg"
     }
 };
 
