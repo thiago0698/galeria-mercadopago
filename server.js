@@ -17,35 +17,35 @@ const paymentClient = new Payment(client);
 const CATALOGO = {
     1: {
         id: 1,
-        titulo: "abra se tiver coragem",
+        titulo: "🔥",
         preco: 8.60,
         previa: "/foto1.jpg",
         original: "/foto1.jpg"
     },
     2: {
         id: 2,
-        titulo: "abra se tiver coragem",
+        titulo: "👀",
         preco: 8.60,
         previa: "/foto2.jpg",
         original: "/foto2.jpg"
     },
     3: {
         id: 3,
-        titulo: "abra se tiver coragem",
+        titulo: "🔞",
         preco: 8.60,
         previa: "/foto3.jpg",
         original: "/foto3.jpg"
     },
     4: {
         id: 4,
-        titulo: "abra se tiver coragem",
+        titulo: "😈",
         preco: 8.60,
         previa: "/foto4.jpg",
         original: "/foto4.jpg"
     },
     5: {
         id: 5,
-        titulo: "Abra se tiver coragem",
+        titulo: "💎",
         preco: 15.00,
         previa: "/foto5.jpg",
         original: "/foto5.jpg"
